@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+.pytest_cache/
+.streamlit/secrets.toml
+# Local backup files
+*.bak
+*_backup.py
