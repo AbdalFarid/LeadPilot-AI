@@ -1,0 +1,1368 @@
+{
+  "name": "LeadPilot - New Lead Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cd556f45-15cc-4440-a7e3-728b249ea116",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        32
+      ],
+      "id": "2e69b5a0-9ad9-41cc-892a-bd06e75d2139",
+      "name": "Webhook",
+      "webhookId": "cd556f45-15cc-4440-a7e3-728b249ea116"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f4be1a98-611e-42c2-a5cd-2cbfa8fa4581",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "ce66454e-47b6-401d-83ea-ed7b63fd5b59",
+              "name": "company",
+              "value": "={{ $json.body.company }}",
+              "type": "string"
+            },
+            {
+              "id": "6ceea0a0-6d9a-43ac-a7d8-25d87c56a079",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "335a2ad9-3d7b-401b-a62a-405204e4087e",
+              "name": "job_title",
+              "value": "={{ $json.body.job_title }}",
+              "type": "string"
+            },
+            {
+              "id": "f0964dda-2e26-41b8-91a1-995f5e82c3ab",
+              "name": "budget",
+              "value": "={{ $json.body.budget }}",
+              "type": "number"
+            },
+            {
+              "id": "c273fb77-f47f-4128-b97d-0b014d771fd4",
+              "name": "timeline",
+              "value": "={{ $json.body.timeline }}",
+              "type": "string"
+            },
+            {
+              "id": "5e075fe9-611d-402b-b147-799bffa00be5",
+              "name": "message",
+              "value": "={{ $json.body.message || \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        -80
+      ],
+      "id": "0cc92e6e-9490-4629-a598-7927c8aa458c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/analyze",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_LEADPILOT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "company",
+              "value": "={{ $json.company }}"
+            },
+            {
+              "name": "role",
+              "value": "={{ $json.job_title }}"
+            },
+            {
+              "name": "budget",
+              "value": "={{ String($json.budget) }}"
+            },
+            {
+              "name": "timeline",
+              "value": "={{ $json.timeline }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.message || \"\" }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        -80
+      ],
+      "id": "bacc1502-a58f-4812-84b6-9439b29814e0",
+      "name": "HTTP Request",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "896fbd7c-e223-43c8-863c-91a47da764e0",
+              "leftValue": "={{ $json.body.analysis.category }}",
+              "rightValue": "HOT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1136,
+        -96
+      ],
+      "id": "a811301d-b264-477c-ba71-6e1055076cc0",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "77ac20dd-291c-4062-a99c-a22d78768aab",
+              "leftValue": "={{ $json.body.analysis.category }}",
+              "rightValue": "WARM",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1296,
+        64
+      ],
+      "id": "280d6339-871b-4e6e-b410-810d9572e85d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aa55cf98-06a5-44cb-b204-e01732b926ee",
+              "name": "lead_status",
+              "value": "WARM",
+              "type": "string"
+            },
+            {
+              "id": "7bd0ee09-0141-4eda-b5b9-f01fe2dc1018",
+              "name": "priority",
+              "value": "Medium",
+              "type": "string"
+            },
+            {
+              "id": "85775c0c-c9d2-43b6-a04b-341e7b48de06",
+              "name": "recommended_action",
+              "value": "={{ $json.body.analysis.next_action }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "19897471-f86d-4b57-a359-eb2598effb8c",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0be61451-5be3-4de8-bee1-9fe97eb0eb16",
+              "name": "lead_status",
+              "value": "Hot",
+              "type": "string"
+            },
+            {
+              "id": "0c4e4698-badd-4f2f-8783-e0864e826194",
+              "name": "priority",
+              "value": "High",
+              "type": "string"
+            },
+            {
+              "id": "0b67827e-13c6-4bb3-89e4-3faab8e04ce9",
+              "name": "recommended_action",
+              "value": "={{ $json.body.analysis.next_action }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1568,
+        -160
+      ],
+      "id": "375d46ae-ddc3-4756-9381-c18bfe3e7dc2",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ae6cd11a-1af8-4dab-a761-dd1c62fb3930",
+              "name": "lead_status",
+              "value": "COLD",
+              "type": "string"
+            },
+            {
+              "id": "ad0ef4ba-d7a5-4229-ac51-56c6f1318104",
+              "name": "priority",
+              "value": "Low",
+              "type": "string"
+            },
+            {
+              "id": "babbcdf3-7cad-44e4-a1a3-09eb83a19770",
+              "name": "recommended_action",
+              "value": "={{ $json.analysis.next_action }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1568,
+        192
+      ],
+      "id": "c8b7ec39-b7e4-4249-9c5c-115fa026080c",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -64,
+        80
+      ],
+      "id": "385ad67c-d09a-49cd-8080-dd744b67963b",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sendTo": "abdalfarid89@gmail.com",
+        "subject": "LeadPilot AI — HOT Lead Demo Invitation",
+        "message": "= <h2>New HOT Lead Detected!</h2>  <p>Hello,</p>  <p>A new HOT lead has been identified by LeadPilot AI.</p>  <h3>Lead Details</h3> <ul>   <li><b>Name:</b> {{ $('HTTP Request').item.json.body.lead.name }}</li>   <li><b>Company:</b> {{ $('HTTP Request').item.json.body.lead.company }}</li>   <li><b>Role:</b> {{ $('HTTP Request').item.json.body.lead.role }}</li>   <li><b>Budget:</b> ${{ $('HTTP Request').item.json.body.lead.budget }}</li>   <li><b>AI Score:</b> {{ $('HTTP Request').item.json.body.analysis.score }}/100</li> </ul>  <h3>Recommended Action</h3> <p>{{ $('Edit Fields2').item.json.recommended_action }}</p>  <p>Please follow up with this lead within the next 24 hours.</p>  <p>Best regards,<br>LeadPilot AI</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2288,
+        -144
+      ],
+      "id": "cd781330-78f7-49df-b0a1-cf4856bd196b",
+      "name": "Send a message",
+      "webhookId": "ea93c2db-5b3f-4fd2-ba2d-0a99142c82b5",
+      "retryOnFail": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vJ3rcRM2sKJPpR2t",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "abdalfarid89@gmail.com",
+        "subject": "LeadPilot AI — Let's Discuss Your Business Requirements",
+        "message": "<h2>Let's Explore Your Business Requirements</h2>  <p>Hello {{ $('HTTP Request').item.json.body.lead.name }},</p>  <p>Thank you for your interest in LeadPilot AI!</p>  <h3>Your Inquiry Details</h3> <ul>   <li><b>Name:</b> {{ $('HTTP Request').item.json.body.lead.name }}</li>   <li><b>Company:</b> {{ $('HTTP Request').item.json.body.lead.company }}</li>   <li><b>Role:</b> {{ $('HTTP Request').item.json.body.lead.role }}</li>   <li><b>Budget:</b> ${{ $('HTTP Request').item.json.body.lead.budget }}</li>   <li><b>AI Score:</b> {{ $('HTTP Request').item.json.body.analysis.score }}/100</li> </ul>  <h3>Our Recommended Next Step</h3> <p>{{ $('Edit Fields1').item.json.recommended_action }}</p>  <p>Would you be available for a brief discovery call?</p>  <p>Best regards,<br>LeadPilot AI</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2288,
+        16
+      ],
+      "id": "d6506dcf-2130-4a2a-a099-0ddfae9976cd",
+      "name": "Send a message1",
+      "webhookId": "5aee261b-1000-4259-a4b3-15fefafa77c0",
+      "retryOnFail": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vJ3rcRM2sKJPpR2t",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "abdalfarid89@gmail.com",
+        "subject": "LeadPilot AI — Helpful Resources for Your Business",
+        "message": "<h2>Helpful Resources for Your Business</h2>  <p>Hello,</p>  <p>Thank you for your interest in exploring solutions with LeadPilot AI.</p>  <p>We understand that you may still be researching and comparing different options. We would be happy to share useful information, resources, and insights to help you make an informed decision.</p>  <p>Whenever you are ready, feel free to reach out to discuss your requirements.</p>  <p>Best regards,<br> LeadPilot AI</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2288,
+        208
+      ],
+      "id": "deb358a9-93d6-48c1-ba64-a81cece3715e",
+      "name": "Send a message2",
+      "webhookId": "e8958ddb-e06e-4b03-8079-6987a9a54759",
+      "retryOnFail": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vJ3rcRM2sKJPpR2t",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/email/check",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_LEADPILOT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"lead_id\": \"{{$json.body.lead_id}}\",\n  \"category\": \"HOT\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1792,
+        -160
+      ],
+      "id": "24a8e45c-086a-4a6f-ad4d-2e04a9e56fbb",
+      "name": "Check Hot  Email"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/email/check",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_LEADPILOT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": "=\n{\n  \"lead_id\": \"{{ $json.body.lead_id }}\",\n  \"category\": \"COLD\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1792,
+        192
+      ],
+      "id": "dfcc4629-d453-4c5f-a501-25a8897d571c",
+      "name": "Check Cold  Email"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/email/mark-sent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_LEADPILOT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"lead_id\": \"{{ $('HTTP Request').item.json.body.lead_id }}\",\n  \"category\": \"COLD\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2592,
+        208
+      ],
+      "id": "78e0a61d-62c6-4fe0-84b7-f083ccadf916",
+      "name": "Mark Cold Email Sent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "85fc4bf3-d78f-4521-aab8-cce6062e70f3",
+              "leftValue": "={{ $json.already_sent }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2016,
+        -160
+      ],
+      "id": "b89e6e9a-231f-4ba3-81dd-757e46152dad",
+      "name": "If Hot Email Already Sent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/email/mark-sent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_LEADPILOT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{\n  \"lead_id\": \"{{ $('HTTP Request').item.json.body.lead_id }}\",\n  \"category\": \"HOT\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2576,
+        -144
+      ],
+      "id": "b50d858a-e6f6-4635-9239-c69be2574900",
+      "name": "Mark Hot Email Sent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f1e0a266-1bb7-4949-aab5-a199ff95b7e8",
+              "leftValue": "={{ Number($json.statusCode) !== 409 }}",
+              "rightValue": "={{ 409 }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -80
+      ],
+      "id": "76f608de-13c1-4e66-8bf5-d0d13e11fe8f",
+      "name": "If Duplicate Lead"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/email/check",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_LEADPILOT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"lead_id\": \"{{ $('HTTP Request').item.json.body.lead_id }}\",\n  \"category\": \"WARM\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "56da0a06-f97e-499c-8008-a63e50178f32",
+      "name": "CheckWARM Email"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4fb8b336-6872-4dcb-b840-942752d6d7a9",
+              "leftValue": "={{ $json.already_sent }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2016,
+        192
+      ],
+      "id": "95b8bee5-4437-4f3c-8329-971b0513f571",
+      "name": "IF Cold Mail already sent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ffbe1722-7526-46fe-961d-337158c30fa2",
+              "leftValue": "={{ $json.already_sent }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "2a2df2b6-2066-4f6d-a27b-5d36b0bcf0f9",
+      "name": "IF Warm Email Already sent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/email/mark-sent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_LEADPILOT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"lead_id\": \"{{ $('HTTP Request').item.json.body.lead_id }}\",\n  \"category\": \"WARM\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2576,
+        16
+      ],
+      "id": "a3ec80e5-46fb-42af-98d7-9875165ac056",
+      "name": "Mark Warm Email Sent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1899b961-3cc3-4be1-8a57-61121abb2e87",
+              "leftValue": "={{ [200, 409].includes(Number($json.statusCode)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        -80
+      ],
+      "id": "4bce3550-5e55-4c90-8988-a5072897de0d",
+      "name": "Check API Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b966819-9ec6-4610-a2bf-e4f40d773202",
+              "name": "error_status",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "2d38ed21-2252-4f8d-b2d8-f1cc53c123f6",
+              "name": "error_message",
+              "value": "={{ $json.body.detail || $json.error.message || \"API request failed\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ab10bd09-d9be-4cc5-aa91-de21ad8cbc76",
+              "name": "error_type",
+              "value": "API_FAILURE",
+              "type": "string"
+            },
+            {
+              "id": "c0b9200f-5323-431a-8210-8c6e1d0c0cf2",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        944,
+        64
+      ],
+      "id": "113a34fb-2f9a-4cfe-97bc-f92858d8167a",
+      "name": "API Error Handler"
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ \"LeadPilot API Failure | Status: \" + $json.error_status + \" | Message: \" + $json.error_message }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        64
+      ],
+      "id": "871bb732-d510-4845-8cf8-2a45e603dd53",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v27.0/1487827907754881?fields=id,name",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        896
+      ],
+      "id": "68046b20-f306-4518-aa0e-82e33e99da5c",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tNnZdAwRD6moxUZb",
+          "name": "LeadPilot Meta Page Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "meta-lead-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -80,
+        704
+      ],
+      "id": "729438c4-d4ff-4ea3-83e4-0f1f2853758d",
+      "name": "Meta Lead Ads Webhook",
+      "webhookId": "5cee54c1-9574-4f78-b3d0-eda1d197c283"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query[\"hub.challenge\"] }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        368,
+        704
+      ],
+      "id": "b14569bd-86b3-4be2-a8d7-f6c609a1ef06",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a588b6ef-8b05-40ad-a055-29375b53f634",
+              "leftValue": "={{ $json.query[\"hub.verify_token\"] }}",
+              "rightValue": "YOUR_META_VERIFY_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        144,
+        704
+      ],
+      "id": "052e4f25-7cbe-4222-b2ae-cb98369c7040",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Verification token mismatch",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        352,
+        832
+      ],
+      "id": "3fba5add-bd55-4a50-bd65-246b19ab725d",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meta-lead-webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        992
+      ],
+      "id": "900a0a9c-0b00-4d01-a946-4a09089f62a3",
+      "name": "Meta Lead Ads POST Webhook",
+      "webhookId": "f4612a85-81f5-49cf-8a7b-bc52e72550cd"
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v27.0/{{ $json.body.entry[0].changes[0].value.leadgen_id }}?fields=id,created_time,field_data",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        176,
+        992
+      ],
+      "id": "89c4ca8c-3d85-4239-ad00-18d99a3b260b",
+      "name": "HTTP Request2",
+      "retryOnFail": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tNnZdAwRD6moxUZb",
+          "name": "LeadPilot Meta Page Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aae88b3b-e9fa-469e-9125-9d19d607414c",
+              "name": "name",
+              "value": "={{ $json.field_data.find(f => f.name === 'full_name').values[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "08addff1-f745-4968-95d9-f3d7cd3ed62d",
+              "name": "company",
+              "value": "={{ $json.field_data.find(f => f.name === 'company_name').values[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "60bbaffe-dd17-4c7f-a0b4-b37824de2899",
+              "name": "email",
+              "value": "abdalfarid89@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "14be81e2-8ad6-4d85-a05f-f17397624718",
+              "name": "job_title",
+              "value": "Not provided",
+              "type": "string"
+            },
+            {
+              "id": "e225fc54-7abd-4662-8746-9b8626438f20",
+              "name": "budget",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "1055d672-c3c5-455a-aa61-7a203e5c5f33",
+              "name": "timeline",
+              "value": "Not provided",
+              "type": "string"
+            },
+            {
+              "id": "c796030c-f588-4b4f-a9b5-c05f4eeff3a8",
+              "name": "message",
+              "value": "Meta Lead Ads",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        400,
+        992
+      ],
+      "id": "65a4b383-4e2e-400a-9276-9b2761797adb",
+      "name": "Map Meta Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Check API Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CheckWARM Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Hot  Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Cold  Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mark Hot Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mark Warm Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mark Cold Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Hot  Email": {
+      "main": [
+        [
+          {
+            "node": "If Hot Email Already Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Cold  Email": {
+      "main": [
+        [
+          {
+            "node": "IF Cold Mail already sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Hot Email Already Sent": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Duplicate Lead": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "CheckWARM Email": {
+      "main": [
+        [
+          {
+            "node": "IF Warm Email Already sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Cold Mail already sent": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Warm Email Already sent": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check API Response": {
+      "main": [
+        [
+          {
+            "node": "If Duplicate Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Error Handler": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta Lead Ads Webhook": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta Lead Ads POST Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Map Meta Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Meta Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "752f7a13-01ed-4f0b-bdf4-156890d5f46d",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "2hr7N91s5h7DP1bR",
+  "tags": []
+}
