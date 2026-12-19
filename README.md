@@ -128,11 +128,14 @@ Create your environment file:
 copy .env.example .env
 ```
 
-Add your Groq API key to `.env`:
+Add your keys to `.env`:
 
 ```env
 GROQ_API_KEY=your_groq_api_key_here
+LEADPILOT_API_KEY=choose_a_long_random_secret
 ```
+
+`LEADPILOT_API_KEY` protects the FastAPI endpoints. n8n sends it in the `X-API-Key` header.
 
 ## Run the Application
 
@@ -177,6 +180,31 @@ streamlit run app.py
    ```
 
    The workflow must be **published** for the production webhook URL to work.
+
+## Import the n8n Workflow
+
+The exported workflow is in [`n8n/workflow.json`](n8n/workflow.json). Secrets are replaced with placeholders.
+
+1. In n8n, choose **Import from File** and select `n8n/workflow.json`.
+2. Replace `YOUR_LEADPILOT_API_KEY` in the HTTP Request nodes with your `LEADPILOT_API_KEY`.
+3. Replace `YOUR_META_VERIFY_TOKEN` in the `If2` node with the verify token you set in the Meta app.
+4. Reconnect your Gmail OAuth2 credential and create the Meta Page token Header Auth credential.
+5. Change the Gmail recipient and the email in `Map Meta Fields` to your own address while testing.
+6. Publish the workflow.
+
+## Screenshots
+
+### Complete workflow
+
+![Complete n8n workflow](n8n/Complete%20n8n%20workflow.PNG)
+
+### Lead analysis and email branches
+
+![n8n lead analysis and email branches](n8n/n8n%201.PNG)
+
+### Meta Lead Ads flow
+
+![n8n Meta Lead Ads flow](n8n/n8n%202.PNG)
 
 ## Run Tests
 
